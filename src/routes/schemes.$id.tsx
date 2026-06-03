@@ -2,10 +2,10 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { PageShell } from "@/components/PageShell";
-import { SCHEMES } from "@/data/schemes";
+import { SCHEMES, type Scheme } from "@/data/schemes";
 
 export const Route = createFileRoute("/schemes/$id")({
-  loader: ({ params }) => {
+  loader: ({ params }): { scheme: Scheme } => {
     const scheme = SCHEMES.find((s) => s.id === params.id);
     if (!scheme) throw notFound();
     return { scheme };
