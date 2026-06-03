@@ -44,7 +44,7 @@ const sections = [
 ];
 
 function SchemeDetail() {
-  const { scheme } = Route.useLoaderData();
+  const { scheme } = Route.useLoaderData() as { scheme: Scheme };
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const checkedCount = Object.values(checked).filter(Boolean).length;
   const pct = scheme.documents.length ? (checkedCount / scheme.documents.length) * 100 : 0;
