@@ -376,7 +376,7 @@ export const SCHEMES: Scheme[] = [
     faqs: [
       { q: "Is the card free?", a: "Yes, registration is completely free." },
     ],
-  {
+  },
     id: "domicile-certificate",
     name: "Domicile / Residence Certificate",
     short: "State-issued proof of permanent residence — required for education quotas, government jobs, welfare schemes and local benefits.",
