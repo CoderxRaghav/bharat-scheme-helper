@@ -377,6 +377,51 @@ export const SCHEMES: Scheme[] = [
       { q: "Is the card free?", a: "Yes, registration is completely free." },
     ],
   },
+  {
+    id: "domicile-certificate",
+    name: "Domicile / Residence Certificate",
+    short: "State-issued proof of permanent residence — required for education quotas, government jobs, welfare schemes and local benefits.",
+    category: ["Student", "Worker", "Other", "Business Owner", "Senior Citizen", "Woman"],
+    ministry: "State Revenue Department",
+    benefits: [
+      "Proof of residence for education admissions & scholarships",
+      "Required for state government job reservations",
+      "Essential for state welfare schemes and local subsidies",
+      "Valid address proof for Aadhaar, bank KYC and passport",
+    ],
+    eligibility: [
+      "Permanent resident of the issuing state (minimum residence period varies by state)",
+      "Indian citizen",
+    ],
+    documents: [
+      "Aadhaar Card",
+      "Ration card / Voter ID / Passport (as address proof)",
+      "Birth certificate / School leaving certificate",
+      "Affidavit of residence (state-specific format)",
+      "Passport-size photographs",
+      "Parent's domicile certificate (for minors, if applicable)",
+    ],
+    steps: [
+      "Visit your state's e-District / Seva Sindhu portal (or apply via CSC)",
+      "Select 'Domicile / Residence Certificate' service",
+      "Fill the application with personal and address details",
+      "Upload required documents and pay the nominal fee",
+      "Track application status with reference ID",
+      "Download digitally signed certificate once approved (7–30 days)",
+    ],
+    rejectionReasons: [
+      "Insufficient proof of permanent residence",
+      "Applicant not meeting minimum residence period",
+      "Name or address mismatch across documents",
+      "Previous domicile from another state not surrendered",
+    ],
+    website: "https://services.india.gov.in",
+    faqs: [
+      { q: "Is the process different in every state?", a: "Yes. Each state has its own portal, fee, residence requirement (usually 5–15 years), and document list. Karnataka uses Nadakacheri, Maharashtra uses Aaple Sarkar, and Tamil Nadu uses e-Sevai centres." },
+      { q: "How long is a domicile certificate valid?", a: "Most states issue it with lifetime validity, but some require renewal every 5–7 years. Check your state's specific rule." },
+      { q: "Can I apply from another state?", a: "No. You must apply in the state where you have permanent residence and can prove continuous stay." },
+    ],
+  },
 ];
 
 export const POPULAR_SERVICES = [
@@ -390,6 +435,7 @@ export const POPULAR_SERVICES = [
   { id: "driving-license", title: "Driving Licence", emoji: "🪪" },
   { id: "ayushman-bharat", title: "Ayushman Bharat", emoji: "🏥" },
   { id: "e-shram", title: "e-Shram", emoji: "👷" },
+  { id: "domicile-certificate", title: "Domicile Certificate", emoji: "🏠" },
 ];
 
 export const INDIAN_STATES = [
