@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { PageShell } from "@/components/PageShell";
 import { SCHEMES, type Scheme } from "@/data/schemes";
+import { downloadChecklistPdf } from "@/lib/pdf";
 
 export const Route = createFileRoute("/schemes/$id")({
   loader: ({ params }): { scheme: Scheme } => {
@@ -164,12 +165,20 @@ function SchemeDetail() {
                 ))}
               </ul>
 
-              <button
-                onClick={() => window.print()}
-                className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-all hover:bg-secondary"
-              >
-                🖨 Print / save as PDF
-              </button>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <button
+                  onClick={() => downloadChecklistPdf(scheme, checked)}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-glow-navy"
+                >
+                  ⬇ Download PDF checklist
+                </button>
+                <button
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-all hover:bg-secondary"
+                >
+                  🖨 Print
+                </button>
+              </div>
             </Section>
 
             <Section id="steps" title="How to Apply">
