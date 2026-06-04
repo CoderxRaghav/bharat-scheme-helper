@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { Search, FileText, MapPin, Sparkles, X } from "lucide-react";
 import { SCHEMES, INDIAN_STATES } from "@/data/schemes";
@@ -23,7 +23,7 @@ const STATIC_PAGES: Result[] = [
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const navigate = useNavigate();
+  const router = useRouter();
   const motionPreset = useMotionPreset();
 
   useEffect(() => {
@@ -72,7 +72,7 @@ export function GlobalSearch() {
 
   const go = (to: string) => {
     setOpen(false);
-    navigate({ to });
+    router.navigate({ href: to });
   };
 
   return (
