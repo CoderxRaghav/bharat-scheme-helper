@@ -58,7 +58,7 @@ export function GlobalSearch() {
       kind: "state" as const,
       title: st,
       sub: "Browse state-specific services",
-      to: `/services?state=${encodeURIComponent(st)}`,
+      to: `/services`,
       _hay: st.toLowerCase(),
     }));
     const pages = STATIC_PAGES.map((p) => ({ ...p, _hay: `${p.title} ${p.sub}`.toLowerCase() }));
