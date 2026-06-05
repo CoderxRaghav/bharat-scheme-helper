@@ -141,7 +141,7 @@ function StateExamsPage() {
           </p>
         ) : (
           <ul className="mt-10 grid gap-4 md:grid-cols-2">
-            {exams.map((e, i) => (
+            {exams.map((e: Exam, i: number) => (
               <motion.li
                 key={e.id}
                 initial={{ opacity: 0, y: m.reduced ? 0 : 8 }}
