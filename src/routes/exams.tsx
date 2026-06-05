@@ -223,8 +223,36 @@ function ExamsPage() {
             </p>
           </div>
         )}
+
+        {/* State exam landing hubs — SEO */}
+        <section className="mt-16 border-t border-border/60 pt-10">
+          <h2 className="text-lg font-semibold tracking-tight">Browse exams by state</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Dedicated guides with fees, eligibility, documents and FAQs for every state.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {EXAM_STATES.map((s) => (
+              <StateChip key={s} state={s} />
+            ))}
+          </div>
+        </section>
       </section>
     </PageShell>
+  );
+}
+
+import { Link } from "@tanstack/react-router";
+import { slugifyState } from "@/lib/stateSlug";
+
+function StateChip({ state }: { state: string }) {
+  return (
+    <Link
+      to="/exams/state/$state"
+      params={{ state: slugifyState(state) }}
+      className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+    >
+      {state} exams →
+    </Link>
   );
 }
 
