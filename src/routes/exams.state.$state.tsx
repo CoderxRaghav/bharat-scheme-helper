@@ -49,7 +49,7 @@ export const Route = createFileRoute("/exams/state/$state")({
               {
                 "@type": "ItemList",
                 name: `${state} Government Exams 2026`,
-                itemListElement: exams.map((e, i) => ({
+                itemListElement: exams.map((e: Exam, i: number) => ({
                   "@type": "ListItem",
                   position: i + 1,
                   name: e.name,
