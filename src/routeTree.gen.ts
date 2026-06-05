@@ -22,6 +22,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SchemesIdRouteImport } from './routes/schemes.$id'
 import { Route as EligibilityResultsRouteImport } from './routes/eligibility.results'
+import { Route as ExamsStateStateRouteImport } from './routes/exams.state.$state'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -88,6 +89,11 @@ const EligibilityResultsRoute = EligibilityResultsRouteImport.update({
   path: '/results',
   getParentRoute: () => EligibilityRoute,
 } as any)
+const ExamsStateStateRoute = ExamsStateStateRouteImport.update({
+  id: '/state/$state',
+  path: '/state/$state',
+  getParentRoute: () => ExamsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -95,7 +101,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/disclaimer': typeof DisclaimerRoute
   '/eligibility': typeof EligibilityRouteWithChildren
-  '/exams': typeof ExamsRoute
+  '/exams': typeof ExamsRouteWithChildren
   '/faq': typeof FaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/eligibility/results': typeof EligibilityResultsRoute
   '/schemes/$id': typeof SchemesIdRoute
+  '/exams/state/$state': typeof ExamsStateStateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,7 +117,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/disclaimer': typeof DisclaimerRoute
   '/eligibility': typeof EligibilityRouteWithChildren
-  '/exams': typeof ExamsRoute
+  '/exams': typeof ExamsRouteWithChildren
   '/faq': typeof FaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/eligibility/results': typeof EligibilityResultsRoute
   '/schemes/$id': typeof SchemesIdRoute
+  '/exams/state/$state': typeof ExamsStateStateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -126,7 +134,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/disclaimer': typeof DisclaimerRoute
   '/eligibility': typeof EligibilityRouteWithChildren
-  '/exams': typeof ExamsRoute
+  '/exams': typeof ExamsRouteWithChildren
   '/faq': typeof FaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/eligibility/results': typeof EligibilityResultsRoute
   '/schemes/$id': typeof SchemesIdRoute
+  '/exams/state/$state': typeof ExamsStateStateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/eligibility/results'
     | '/schemes/$id'
+    | '/exams/state/$state'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/eligibility/results'
     | '/schemes/$id'
+    | '/exams/state/$state'
   id:
     | '__root__'
     | '/'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/eligibility/results'
     | '/schemes/$id'
+    | '/exams/state/$state'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -189,7 +201,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DisclaimerRoute: typeof DisclaimerRoute
   EligibilityRoute: typeof EligibilityRouteWithChildren
-  ExamsRoute: typeof ExamsRoute
+  ExamsRoute: typeof ExamsRouteWithChildren
   FaqRoute: typeof FaqRoute
   NewsRoute: typeof NewsRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -291,6 +303,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EligibilityResultsRouteImport
       parentRoute: typeof EligibilityRoute
     }
+    '/exams/state/$state': {
+      id: '/exams/state/$state'
+      path: '/state/$state'
+      fullPath: '/exams/state/$state'
+      preLoaderRoute: typeof ExamsStateStateRouteImport
+      parentRoute: typeof ExamsRoute
+    }
   }
 }
 
@@ -306,13 +325,23 @@ const EligibilityRouteWithChildren = EligibilityRoute._addFileChildren(
   EligibilityRouteChildren,
 )
 
+interface ExamsRouteChildren {
+  ExamsStateStateRoute: typeof ExamsStateStateRoute
+}
+
+const ExamsRouteChildren: ExamsRouteChildren = {
+  ExamsStateStateRoute: ExamsStateStateRoute,
+}
+
+const ExamsRouteWithChildren = ExamsRoute._addFileChildren(ExamsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
   DisclaimerRoute: DisclaimerRoute,
   EligibilityRoute: EligibilityRouteWithChildren,
-  ExamsRoute: ExamsRoute,
+  ExamsRoute: ExamsRouteWithChildren,
   FaqRoute: FaqRoute,
   NewsRoute: NewsRoute,
   PrivacyRoute: PrivacyRoute,
@@ -323,3 +352,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
