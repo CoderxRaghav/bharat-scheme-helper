@@ -52,7 +52,7 @@ function ExamsPage() {
     <PageShell>
       <section className="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8 sm:pt-20">
         <motion.div
-          initial={{ opacity: 0, y: m.scale(16) }}
+          initial={{ opacity: 0, y: 16 * m.scale }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: m.duration(0.5) }}
           className="max-w-3xl"
@@ -140,10 +140,10 @@ function ExamsPage() {
               <motion.button
                 key={e.id}
                 layout
-                initial={{ opacity: 0, y: m.scale(12) }}
+                initial={{ opacity: 0, y: 12 * m.scale }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: m.scale(-8) }}
-                transition={{ duration: m.duration(0.35), delay: m.stagger(i, 0.04) }}
+                exit={{ opacity: 0, y: -8 * m.scale }}
+                transition={{ duration: m.duration(0.35), delay: m.stagger(0.04) * i }}
                 onClick={() => setOpenId(openId === e.id ? null : e.id)}
                 className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-5 text-left backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-glow-navy"
               >
