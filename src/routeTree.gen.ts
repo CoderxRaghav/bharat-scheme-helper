@@ -14,6 +14,7 @@ import { Route as ServicesRouteImport } from './routes/services'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as EligibilityRouteImport } from './routes/eligibility'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -45,6 +46,11 @@ const NewsRoute = NewsRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamsRoute = ExamsRouteImport.update({
+  id: '/exams',
+  path: '/exams',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EligibilityRoute = EligibilityRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/disclaimer': typeof DisclaimerRoute
   '/eligibility': typeof EligibilityRouteWithChildren
+  '/exams': typeof ExamsRoute
   '/faq': typeof FaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/disclaimer': typeof DisclaimerRoute
   '/eligibility': typeof EligibilityRouteWithChildren
+  '/exams': typeof ExamsRoute
   '/faq': typeof FaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/disclaimer': typeof DisclaimerRoute
   '/eligibility': typeof EligibilityRouteWithChildren
+  '/exams': typeof ExamsRoute
   '/faq': typeof FaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/disclaimer'
     | '/eligibility'
+    | '/exams'
     | '/faq'
     | '/news'
     | '/privacy'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/disclaimer'
     | '/eligibility'
+    | '/exams'
     | '/faq'
     | '/news'
     | '/privacy'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/disclaimer'
     | '/eligibility'
+    | '/exams'
     | '/faq'
     | '/news'
     | '/privacy'
@@ -177,6 +189,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DisclaimerRoute: typeof DisclaimerRoute
   EligibilityRoute: typeof EligibilityRouteWithChildren
+  ExamsRoute: typeof ExamsRoute
   FaqRoute: typeof FaqRoute
   NewsRoute: typeof NewsRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -220,6 +233,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exams': {
+      id: '/exams'
+      path: '/exams'
+      fullPath: '/exams'
+      preLoaderRoute: typeof ExamsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/eligibility': {
@@ -292,6 +312,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DisclaimerRoute: DisclaimerRoute,
   EligibilityRoute: EligibilityRouteWithChildren,
+  ExamsRoute: ExamsRoute,
   FaqRoute: FaqRoute,
   NewsRoute: NewsRoute,
   PrivacyRoute: PrivacyRoute,
@@ -302,13 +323,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

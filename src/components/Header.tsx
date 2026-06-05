@@ -19,6 +19,7 @@ export function Header() {
         <nav className="hidden items-center gap-7 md:flex">
           {[
             { to: "/services", label: "Services" },
+            { to: "/exams", label: "Exams" },
             { to: "/eligibility", label: "Eligibility" },
             { to: "/news", label: "News" },
             { to: "/faq", label: "FAQs" },
