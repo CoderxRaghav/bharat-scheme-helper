@@ -69,15 +69,27 @@ function Results() {
     <PageShell>
       <section className="mx-auto max-w-6xl px-5 pb-12 pt-16 sm:px-8 sm:pt-20">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <Link to="/eligibility" className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
-            ← Edit answers
-          </Link>
-          <h1 className="mt-3 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
-            We found <span className="text-saffron">{ranked.filter(r => r.score >= 60).length}</span> strong matches for you.
-          </h1>
-          <p className="mt-4 max-w-2xl text-muted-foreground">
-            Based on your profile: {[q.category, q.state, q.gender, q.special].filter(Boolean).join(" · ")}
-          </p>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+                We found <span className="text-saffron">{ranked.filter(r => r.score >= 60).length}</span> strong matches for you.
+              </h1>
+              <p className="mt-4 max-w-2xl text-muted-foreground">
+                Based on your profile: {[q.category, q.state, q.gender, q.special].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+            <Link
+              to="/eligibility"
+              search={q}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-all hover:-translate-y-0.5 hover:border-saffron hover:bg-saffron-soft hover:text-navy hover:shadow-glow-saffron"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
+                <path d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z" />
+                <path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z" />
+              </svg>
+              Edit answers
+            </Link>
+          </div>
         </motion.div>
 
         <div className="mt-12 grid gap-5 md:grid-cols-2">
