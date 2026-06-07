@@ -1,5 +1,5 @@
-import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { PageShell } from "@/components/PageShell";
 import { INDIAN_STATES, type Category } from "@/data/schemes";
