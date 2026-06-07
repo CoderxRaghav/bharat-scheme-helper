@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { PageShell } from "@/components/PageShell";
 import { INDIAN_STATES, type Category } from "@/data/schemes";
 
-export const Route = createFileRoute("/eligibility")({
+export const Route = createFileRoute("/eligibility/")({
   head: () => ({
     meta: [
       { title: "Eligibility Checker — ApplyWise" },
