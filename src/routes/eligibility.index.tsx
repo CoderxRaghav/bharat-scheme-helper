@@ -59,16 +59,28 @@ const SPECIALS = ["None", "SC/ST", "OBC", "EWS", "Differently abled", "Minority"
 
 const TOTAL = 6;
 
+function incomeIdxFromValue(val: number) {
+  for (let i = 0; i < INCOME_VALUES.length; i++) {
+    if (val <= INCOME_VALUES[i]) return i;
+  }
+  return INCOME_VALUES.length - 1;
+}
+
 function Wizard() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
   const [step, setStep] = useState(0);
-  const [data, setData] = useState({
-    category: "" as Category | "",
-    state: "",
-    age: 25,
-    incomeIdx: 0,
-    gender: "" as (typeof GENDERS)[number] | "",
-    special: "None",
+  const [data, setData] = useState(() => {
+    const initialAge = search.age ? Number(search.age) : 25;
+    const initialIncome = search.income ? Number(search.income) : 100000;
+    return {
+      category: (search.category as Category) || ("" as Category | ""),
+      state: search.state || "",
+      age: Number.isFinite(initialAge) ? Math.max(5, Math.min(90, initialAge)) : 25,
+      incomeIdx: incomeIdxFromValue(initialIncome),
+      gender: (search.gender as (typeof GENDERS)[number]) || ("" as (typeof GENDERS)[number] | ""),
+      special: search.special || "None",
+    };
   });
 
   const next = () => {
