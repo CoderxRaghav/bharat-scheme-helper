@@ -1,10 +1,27 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { PageShell } from "@/components/PageShell";
 import { INDIAN_STATES, type Category } from "@/data/schemes";
 
+type WizardSearch = {
+  category?: string;
+  state?: string;
+  age?: string;
+  income?: string;
+  gender?: string;
+  special?: string;
+};
+
 export const Route = createFileRoute("/eligibility/")({
+  validateSearch: (s: Record<string, unknown>): WizardSearch => ({
+    category: (s.category as string) || "",
+    state: (s.state as string) || "",
+    age: (s.age as string) || "",
+    income: (s.income as string) || "",
+    gender: (s.gender as string) || "",
+    special: (s.special as string) || "",
+  }),
   head: () => ({
     meta: [
       { title: "Eligibility Checker — ApplyWise" },
