@@ -34,15 +34,47 @@ function ExamsPage() {
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
 
+  const queryClient = useQueryClient();
+
   const liveQuery = useQuery({
     queryKey: ["live-exam-updates"],
     queryFn: () => fetchLiveExamUpdates(),
-    refetchInterval: 60_000,
+    // Safety net — the SSE stream below is the primary source.
+    refetchInterval: 120_000,
     refetchOnWindowFocus: true,
     staleTime: 30_000,
   });
+
+  const { connected: streamConnected, lastEventAt } = useLiveStream({
+    channel: "exams",
+    event: "exams",
+    onPayload: (payload) => {
+      queryClient.setQueryData<{ items: LiveStreamItem[]; fetchedAt: string } | undefined>(
+        ["live-exam-updates"],
+        (prev) => {
+          const existing = prev?.items ?? [];
+          if (payload.initial) {
+            return { items: payload.items, fetchedAt: payload.fetchedAt };
+          }
+          const seenIds = new Set(existing.map((i) => i.id));
+          const additions = payload.items.filter((i) => !seenIds.has(i.id));
+          if (additions.length === 0) return { items: existing, fetchedAt: payload.fetchedAt };
+          const merged = [...additions, ...existing]
+            .sort((a, b) => (a.date < b.date ? 1 : -1))
+            .slice(0, 40);
+          return { items: merged, fetchedAt: payload.fetchedAt };
+        },
+      );
+    },
+  });
+
   const liveItems = liveQuery.data?.items ?? [];
-  const updatedAt = liveQuery.data?.fetchedAt ?? (liveQuery.dataUpdatedAt ? new Date(liveQuery.dataUpdatedAt).toISOString() : null);
+  const updatedAt =
+    lastEventAt ??
+    liveQuery.data?.fetchedAt ??
+    (liveQuery.dataUpdatedAt ? new Date(liveQuery.dataUpdatedAt).toISOString() : null);
+  const liveLabel = streamConnected ? "Live · streaming" : "Live";
+
 
 
   const list = useMemo(() => {
