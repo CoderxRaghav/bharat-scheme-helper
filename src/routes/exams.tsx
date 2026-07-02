@@ -32,6 +32,17 @@ function ExamsPage() {
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
 
+  const liveQuery = useQuery({
+    queryKey: ["live-exam-updates"],
+    queryFn: () => fetchLiveExamUpdates(),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+    staleTime: 30_000,
+  });
+  const liveItems = liveQuery.data?.items ?? [];
+  const updatedAt = liveQuery.data?.fetchedAt ?? (liveQuery.dataUpdatedAt ? new Date(liveQuery.dataUpdatedAt).toISOString() : null);
+
+
   const list = useMemo(() => {
     let pool: Exam[] =
       scope === "All India"
