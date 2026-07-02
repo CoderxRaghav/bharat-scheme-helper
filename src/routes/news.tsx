@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
 import { useMotionPreset } from "@/hooks/useMotionPreset";
 import { LiveBadge } from "@/components/LiveBadge";
 import { fetchLiveNews } from "@/lib/liveNews.functions";
+import { useLiveStream, type LiveStreamItem } from "@/hooks/useLiveStream";
+
 
 
 export const Route = createFileRoute("/news")({
