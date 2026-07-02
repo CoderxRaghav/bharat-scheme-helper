@@ -72,13 +72,21 @@ function ExamsPage() {
           transition={{ duration: m.duration(0.5) }}
           className="max-w-3xl"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-saffron/30 bg-saffron/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-saffron">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-saffron opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-saffron" />
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-saffron/30 bg-saffron/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-saffron">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-saffron opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-saffron" />
+              </span>
+              {hotCount} trending now
             </span>
-            {hotCount} trending now
-          </span>
+            <LiveBadge
+              updatedAt={updatedAt}
+              isFetching={liveQuery.isFetching}
+              onRefresh={() => liveQuery.refetch()}
+            />
+          </div>
+
           <h1 className="mt-4 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
             Government Exams. <span className="bg-gradient-to-r from-saffron via-saffron to-india-green bg-clip-text text-transparent">Open right now.</span>
           </h1>
