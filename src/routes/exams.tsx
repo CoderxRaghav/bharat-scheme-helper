@@ -203,7 +203,7 @@ function ExamsPage() {
                 </span>
                 Live exam updates
               </div>
-              <span className="text-[10px] font-medium text-muted-foreground">Auto-refreshes every minute</span>
+              <span className="text-[10px] font-medium text-muted-foreground">{streamConnected ? "Streaming live" : "Reconnecting…"}</span>
             </div>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {liveItems.slice(0, 6).map((n) => (
