@@ -156,6 +156,42 @@ function ExamsPage() {
           ))}
         </div>
 
+        {/* Live updates ticker */}
+        {liveItems.length > 0 && (
+          <div className="mt-6 overflow-hidden rounded-2xl border border-india-green/20 bg-gradient-to-r from-india-green-soft/40 via-card/60 to-saffron-soft/30 p-4 backdrop-blur-xl">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-india-green">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-india-green opacity-70" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-india-green" />
+                </span>
+                Live exam updates
+              </div>
+              <span className="text-[10px] font-medium text-muted-foreground">Auto-refreshes every minute</span>
+            </div>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {liveItems.slice(0, 6).map((n) => (
+                <li key={n.id}>
+                  <a
+                    href={n.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group flex items-start gap-2 rounded-xl border border-transparent bg-card/60 px-3 py-2 transition-colors hover:border-saffron/30 hover:bg-card"
+                  >
+                    <span className="mt-1 rounded-full bg-saffron/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-saffron">{n.tag}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-xs font-medium leading-snug text-foreground group-hover:text-saffron">{n.title}</p>
+                      <p className="mt-0.5 truncate text-[10px] text-muted-foreground">{n.source}</p>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+
+
         {/* List */}
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           <AnimatePresence mode="popLayout">
