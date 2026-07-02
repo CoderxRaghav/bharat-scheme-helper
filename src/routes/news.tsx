@@ -1,8 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
 import { useMotionPreset } from "@/hooks/useMotionPreset";
+import { LiveBadge } from "@/components/LiveBadge";
+import { fetchLiveNews } from "@/lib/liveNews.functions";
+
 
 export const Route = createFileRoute("/news")({
   head: () => ({
@@ -51,8 +55,35 @@ const TAGS: ("All" | Tag)[] = ["All", "Aadhaar", "PAN", "Passport", "Scheme", "D
 function NewsPage() {
   const [tag, setTag] = useState<(typeof TAGS)[number]>("All");
   const m = useMotionPreset();
-  const items = useMemo(() => (tag === "All" ? NEWS : NEWS.filter((n) => n.tag === tag)), [tag]);
-  const hot = NEWS.filter((n) => n.hot).slice(0, 3);
+
+  const liveQuery = useQuery({
+    queryKey: ["live-news"],
+    queryFn: () => fetchLiveNews(),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+    staleTime: 30_000,
+  });
+
+  const merged = useMemo(() => {
+    const live = (liveQuery.data?.items ?? []).map((n) => ({
+      id: n.id,
+      title: n.title,
+      summary: n.summary || "Tap to read the full update from the source.",
+      date: n.date,
+      source: n.source,
+      url: n.url,
+      tag: n.tag,
+      hot: (Date.now() - new Date(n.date).getTime()) < 1000 * 60 * 60 * 24,
+    }));
+    // De-dup by title (case-insensitive) — prefer live
+    const seen = new Set(live.map((x) => x.title.toLowerCase()));
+    const curated = NEWS.filter((n) => !seen.has(n.title.toLowerCase()));
+    return [...live, ...curated].sort((a, b) => (a.date < b.date ? 1 : -1));
+  }, [liveQuery.data]);
+
+  const items = useMemo(() => (tag === "All" ? merged : merged.filter((n) => n.tag === tag)), [tag, merged]);
+  const hot = merged.filter((n) => n.hot).slice(0, 3);
+  const updatedAt = liveQuery.data?.fetchedAt ?? (liveQuery.dataUpdatedAt ? new Date(liveQuery.dataUpdatedAt).toISOString() : null);
 
   return (
     <PageShell>
@@ -62,14 +93,22 @@ function NewsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: m.duration(0.5) }}
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">Trending now</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-saffron">Trending now</p>
+            <LiveBadge
+              updatedAt={updatedAt}
+              isFetching={liveQuery.isFetching}
+              onRefresh={() => liveQuery.refetch()}
+            />
+          </div>
           <h1 className="mt-2 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
             Latest document & scheme news
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-            Deadlines, rule changes, and rollouts that affect your Aadhaar, PAN, passport, ration card and welfare benefits — curated daily.
+            Deadlines, rule changes, and rollouts that affect your Aadhaar, PAN, passport, ration card and welfare benefits — auto-refreshed every minute.
           </p>
         </motion.div>
+
 
         {/* Hot strip */}
         <div className="mt-10 grid gap-4 md:grid-cols-3">
