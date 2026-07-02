@@ -134,14 +134,16 @@ function NewsPage() {
               updatedAt={updatedAt}
               isFetching={liveQuery.isFetching}
               onRefresh={() => liveQuery.refetch()}
+              label={liveLabel}
             />
           </div>
           <h1 className="mt-2 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
             Latest document & scheme news
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-            Deadlines, rule changes, and rollouts that affect your Aadhaar, PAN, passport, ration card and welfare benefits — auto-refreshed every minute.
+            Deadlines, rule changes, and rollouts that affect your Aadhaar, PAN, passport, ration card and welfare benefits — pushed to your browser the moment they hit the wire.
           </p>
+
         </motion.div>
 
 
