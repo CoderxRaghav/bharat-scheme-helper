@@ -24,6 +24,7 @@ import { Route as EligibilityIndexRouteImport } from './routes/eligibility.index
 import { Route as SchemesIdRouteImport } from './routes/schemes.$id'
 import { Route as EligibilityResultsRouteImport } from './routes/eligibility.results'
 import { Route as ExamsStateStateRouteImport } from './routes/exams.state.$state'
+import { Route as ApiLiveStreamRouteImport } from './routes/api/live/stream'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -100,6 +101,11 @@ const ExamsStateStateRoute = ExamsStateStateRouteImport.update({
   path: '/state/$state',
   getParentRoute: () => ExamsRoute,
 } as any)
+const ApiLiveStreamRoute = ApiLiveStreamRouteImport.update({
+  id: '/api/live/stream',
+  path: '/api/live/stream',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/eligibility/results': typeof EligibilityResultsRoute
   '/schemes/$id': typeof SchemesIdRoute
   '/eligibility/': typeof EligibilityIndexRoute
+  '/api/live/stream': typeof ApiLiveStreamRoute
   '/exams/state/$state': typeof ExamsStateStateRoute
 }
 export interface FileRoutesByTo {
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/eligibility/results': typeof EligibilityResultsRoute
   '/schemes/$id': typeof SchemesIdRoute
   '/eligibility': typeof EligibilityIndexRoute
+  '/api/live/stream': typeof ApiLiveStreamRoute
   '/exams/state/$state': typeof ExamsStateStateRoute
 }
 export interface FileRoutesById {
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/eligibility/results': typeof EligibilityResultsRoute
   '/schemes/$id': typeof SchemesIdRoute
   '/eligibility/': typeof EligibilityIndexRoute
+  '/api/live/stream': typeof ApiLiveStreamRoute
   '/exams/state/$state': typeof ExamsStateStateRoute
 }
 export interface FileRouteTypes {
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/eligibility/results'
     | '/schemes/$id'
     | '/eligibility/'
+    | '/api/live/stream'
     | '/exams/state/$state'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/eligibility/results'
     | '/schemes/$id'
     | '/eligibility'
+    | '/api/live/stream'
     | '/exams/state/$state'
   id:
     | '__root__'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
     | '/eligibility/results'
     | '/schemes/$id'
     | '/eligibility/'
+    | '/api/live/stream'
     | '/exams/state/$state'
   fileRoutesById: FileRoutesById
 }
@@ -218,6 +230,7 @@ export interface RootRouteChildren {
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SchemesIdRoute: typeof SchemesIdRoute
+  ApiLiveStreamRoute: typeof ApiLiveStreamRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -327,6 +340,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExamsStateStateRouteImport
       parentRoute: typeof ExamsRoute
     }
+    '/api/live/stream': {
+      id: '/api/live/stream'
+      path: '/api/live/stream'
+      fullPath: '/api/live/stream'
+      preLoaderRoute: typeof ApiLiveStreamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -367,6 +387,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SchemesIdRoute: SchemesIdRoute,
+  ApiLiveStreamRoute: ApiLiveStreamRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
