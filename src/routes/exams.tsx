@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
 import { useMotionPreset } from "@/hooks/useMotionPreset";
 import { LiveBadge } from "@/components/LiveBadge";
 import { fetchLiveExamUpdates } from "@/lib/liveNews.functions";
+import { useLiveStream, type LiveStreamItem } from "@/hooks/useLiveStream";
 import { EXAMS, EXAM_STATES, type Exam } from "@/data/exams";
+
 
 
 export const Route = createFileRoute("/exams")({
@@ -32,15 +34,47 @@ function ExamsPage() {
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
 
+  const queryClient = useQueryClient();
+
   const liveQuery = useQuery({
     queryKey: ["live-exam-updates"],
     queryFn: () => fetchLiveExamUpdates(),
-    refetchInterval: 60_000,
+    // Safety net — the SSE stream below is the primary source.
+    refetchInterval: 120_000,
     refetchOnWindowFocus: true,
     staleTime: 30_000,
   });
+
+  const { connected: streamConnected, lastEventAt } = useLiveStream({
+    channel: "exams",
+    event: "exams",
+    onPayload: (payload) => {
+      queryClient.setQueryData<{ items: LiveStreamItem[]; fetchedAt: string } | undefined>(
+        ["live-exam-updates"],
+        (prev) => {
+          const existing = prev?.items ?? [];
+          if (payload.initial) {
+            return { items: payload.items, fetchedAt: payload.fetchedAt };
+          }
+          const seenIds = new Set(existing.map((i) => i.id));
+          const additions = payload.items.filter((i) => !seenIds.has(i.id));
+          if (additions.length === 0) return { items: existing, fetchedAt: payload.fetchedAt };
+          const merged = [...additions, ...existing]
+            .sort((a, b) => (a.date < b.date ? 1 : -1))
+            .slice(0, 40);
+          return { items: merged, fetchedAt: payload.fetchedAt };
+        },
+      );
+    },
+  });
+
   const liveItems = liveQuery.data?.items ?? [];
-  const updatedAt = liveQuery.data?.fetchedAt ?? (liveQuery.dataUpdatedAt ? new Date(liveQuery.dataUpdatedAt).toISOString() : null);
+  const updatedAt =
+    lastEventAt ??
+    liveQuery.data?.fetchedAt ??
+    (liveQuery.dataUpdatedAt ? new Date(liveQuery.dataUpdatedAt).toISOString() : null);
+  const liveLabel = streamConnected ? "Live · streaming" : "Live";
+
 
 
   const list = useMemo(() => {
@@ -84,7 +118,9 @@ function ExamsPage() {
               updatedAt={updatedAt}
               isFetching={liveQuery.isFetching}
               onRefresh={() => liveQuery.refetch()}
+              label={liveLabel}
             />
+
           </div>
 
           <h1 className="mt-4 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
@@ -167,7 +203,7 @@ function ExamsPage() {
                 </span>
                 Live exam updates
               </div>
-              <span className="text-[10px] font-medium text-muted-foreground">Auto-refreshes every minute</span>
+              <span className="text-[10px] font-medium text-muted-foreground">{streamConnected ? "Streaming live" : "Reconnecting…"}</span>
             </div>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {liveItems.slice(0, 6).map((n) => (

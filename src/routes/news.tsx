@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
 import { useMotionPreset } from "@/hooks/useMotionPreset";
 import { LiveBadge } from "@/components/LiveBadge";
 import { fetchLiveNews } from "@/lib/liveNews.functions";
+import { useLiveStream, type LiveStreamItem } from "@/hooks/useLiveStream";
+
 
 
 export const Route = createFileRoute("/news")({
@@ -55,13 +57,41 @@ const TAGS: ("All" | Tag)[] = ["All", "Aadhaar", "PAN", "Passport", "Scheme", "D
 function NewsPage() {
   const [tag, setTag] = useState<(typeof TAGS)[number]>("All");
   const m = useMotionPreset();
+  const queryClient = useQueryClient();
 
   const liveQuery = useQuery({
     queryKey: ["live-news"],
     queryFn: () => fetchLiveNews(),
-    refetchInterval: 60_000,
+    // Polling is a safety net; the SSE stream (below) is the primary channel.
+    refetchInterval: 120_000,
     refetchOnWindowFocus: true,
     staleTime: 30_000,
+  });
+
+  // Real-time push channel — merges new items into the query cache instantly.
+  const { connected: streamConnected, lastEventAt } = useLiveStream({
+    channel: "news",
+    event: "news",
+    onPayload: (payload) => {
+      queryClient.setQueryData<{ items: LiveStreamItem[]; fetchedAt: string } | undefined>(
+        ["live-news"],
+        (prev) => {
+          const existing = prev?.items ?? [];
+          if (payload.initial) {
+            return { items: payload.items, fetchedAt: payload.fetchedAt };
+          }
+          const seenIds = new Set(existing.map((i) => i.id));
+          const additions = payload.items.filter((i) => !seenIds.has(i.id));
+          if (additions.length === 0) {
+            return { items: existing, fetchedAt: payload.fetchedAt };
+          }
+          const merged = [...additions, ...existing]
+            .sort((a, b) => (a.date < b.date ? 1 : -1))
+            .slice(0, 60);
+          return { items: merged, fetchedAt: payload.fetchedAt };
+        },
+      );
+    },
   });
 
   const merged = useMemo(() => {
@@ -83,7 +113,12 @@ function NewsPage() {
 
   const items = useMemo(() => (tag === "All" ? merged : merged.filter((n) => n.tag === tag)), [tag, merged]);
   const hot = merged.filter((n) => n.hot).slice(0, 3);
-  const updatedAt = liveQuery.data?.fetchedAt ?? (liveQuery.dataUpdatedAt ? new Date(liveQuery.dataUpdatedAt).toISOString() : null);
+  const updatedAt =
+    lastEventAt ??
+    liveQuery.data?.fetchedAt ??
+    (liveQuery.dataUpdatedAt ? new Date(liveQuery.dataUpdatedAt).toISOString() : null);
+  const liveLabel = streamConnected ? "Live · streaming" : "Live";
+
 
   return (
     <PageShell>
@@ -99,14 +134,16 @@ function NewsPage() {
               updatedAt={updatedAt}
               isFetching={liveQuery.isFetching}
               onRefresh={() => liveQuery.refetch()}
+              label={liveLabel}
             />
           </div>
           <h1 className="mt-2 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
             Latest document & scheme news
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-            Deadlines, rule changes, and rollouts that affect your Aadhaar, PAN, passport, ration card and welfare benefits — auto-refreshed every minute.
+            Deadlines, rule changes, and rollouts that affect your Aadhaar, PAN, passport, ration card and welfare benefits — pushed to your browser the moment they hit the wire.
           </p>
+
         </motion.div>
 
 
