@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "sdk_version": "0.20.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "applywise-mcp",
+      "version": "0.1.0",
+      "title": "ApplyWise — Indian Govt Schemes & Exams"
+    },
+    "tools": [
+      {
+        "name": "search_schemes",
+        "title": "Search government schemes",
+        "description": "Search Indian government welfare schemes by keyword, category, or ministry. Returns a summary list with id, name, short description, category, and ministry.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "description": "Free-text search across name, description, and tags.",
+              "type": "string"
+            },
+            "category": {
+              "description": "Filter by beneficiary category.",
+              "type": "string",
+              "enum": [
+                "Student",
+                "Farmer",
+                "Worker",
+                "Business Owner",
+                "Senior Citizen",
+                "Woman",
+                "Other"
+              ]
+            },
+            "limit": {
+              "default": 10,
+              "description": "Max results to return.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_scheme",
+        "title": "Get scheme details",
+        "description": "Fetch the full details for one government scheme by id, including benefits, eligibility, documents, application steps, common rejection reasons, official website, and FAQs.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Scheme id, e.g. 'pm-kisan'."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "check_eligibility",
+        "title": "Check scheme eligibility",
+        "description": "Given a citizen's profile (category, age, annual income, gender), return the government schemes they are likely eligible for.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "enum": [
+                "Student",
+                "Farmer",
+                "Worker",
+                "Business Owner",
+                "Senior Citizen",
+                "Woman",
+                "Other"
+              ],
+              "description": "Primary beneficiary category."
+            },
+            "age": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 120,
+              "description": "Age in years."
+            },
+            "annualIncome": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Annual household income in INR."
+            },
+            "gender": {
+              "description": "Gender (optional).",
+              "type": "string",
+              "enum": [
+                "Male",
+                "Female",
+                "Other"
+              ]
+            }
+          },
+          "required": [
+            "category",
+            "age",
+            "annualIncome"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_exams",
+        "title": "List government exams",
+        "description": "List Indian government exams. Filter by level (National/State), state name, or search query. Returns id, name, short description, conducting body, application window, and exam date.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "description": "Free-text search across name, tags, and body.",
+              "type": "string"
+            },
+            "level": {
+              "description": "Filter by exam level.",
+              "type": "string",
+              "enum": [
+                "National",
+                "State"
+              ]
+            },
+            "state": {
+              "description": "Filter state-level exams by state name (e.g. 'Maharashtra').",
+              "type": "string"
+            },
+            "limit": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_exam",
+        "title": "Get exam details",
+        "description": "Fetch full details for one government exam by id: eligibility, documents required, application fees, age limit, application window, exam date, and official website.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Exam id, e.g. 'upsc-cse'."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_live_news",
+        "title": "Get live government news",
+        "description": "Fetch the latest live news and updates about Indian government schemes, Aadhaar, PAN, UPSC, and related citizen services.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "limit": {
+              "default": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          }
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

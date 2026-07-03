@@ -13,6 +13,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as NewsRouteImport } from './routes/news'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as EligibilityRouteImport } from './routes/eligibility'
@@ -23,8 +24,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as EligibilityIndexRouteImport } from './routes/eligibility.index'
 import { Route as SchemesIdRouteImport } from './routes/schemes.$id'
 import { Route as EligibilityResultsRouteImport } from './routes/eligibility.results'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as ExamsStateStateRouteImport } from './routes/exams.state.$state'
 import { Route as ApiLiveStreamRouteImport } from './routes/api/live/stream'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -44,6 +48,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const NewsRoute = NewsRouteImport.update({
   id: '/news',
   path: '/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -96,6 +105,18 @@ const EligibilityResultsRoute = EligibilityResultsRouteImport.update({
   path: '/results',
   getParentRoute: () => EligibilityRoute,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ExamsStateStateRoute = ExamsStateStateRouteImport.update({
   id: '/state/$state',
   path: '/state/$state',
@@ -106,6 +127,12 @@ const ApiLiveStreamRoute = ApiLiveStreamRouteImport.update({
   path: '/api/live/stream',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -115,13 +142,17 @@ export interface FileRoutesByFullPath {
   '/eligibility': typeof EligibilityRouteWithChildren
   '/exams': typeof ExamsRouteWithChildren
   '/faq': typeof FaqRoute
+  '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/eligibility/results': typeof EligibilityResultsRoute
   '/schemes/$id': typeof SchemesIdRoute
   '/eligibility/': typeof EligibilityIndexRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/live/stream': typeof ApiLiveStreamRoute
   '/exams/state/$state': typeof ExamsStateStateRoute
 }
@@ -132,13 +163,17 @@ export interface FileRoutesByTo {
   '/disclaimer': typeof DisclaimerRoute
   '/exams': typeof ExamsRouteWithChildren
   '/faq': typeof FaqRoute
+  '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/eligibility/results': typeof EligibilityResultsRoute
   '/schemes/$id': typeof SchemesIdRoute
   '/eligibility': typeof EligibilityIndexRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/live/stream': typeof ApiLiveStreamRoute
   '/exams/state/$state': typeof ExamsStateStateRoute
 }
@@ -151,13 +186,17 @@ export interface FileRoutesById {
   '/eligibility': typeof EligibilityRouteWithChildren
   '/exams': typeof ExamsRouteWithChildren
   '/faq': typeof FaqRoute
+  '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/eligibility/results': typeof EligibilityResultsRoute
   '/schemes/$id': typeof SchemesIdRoute
   '/eligibility/': typeof EligibilityIndexRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/live/stream': typeof ApiLiveStreamRoute
   '/exams/state/$state': typeof ExamsStateStateRoute
 }
@@ -171,13 +210,17 @@ export interface FileRouteTypes {
     | '/eligibility'
     | '/exams'
     | '/faq'
+    | '/mcp'
     | '/news'
     | '/privacy'
     | '/services'
     | '/sitemap.xml'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/eligibility/results'
     | '/schemes/$id'
     | '/eligibility/'
+    | '/.mcp/invoke-tool/$tool'
     | '/api/live/stream'
     | '/exams/state/$state'
   fileRoutesByTo: FileRoutesByTo
@@ -188,13 +231,17 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/exams'
     | '/faq'
+    | '/mcp'
     | '/news'
     | '/privacy'
     | '/services'
     | '/sitemap.xml'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/eligibility/results'
     | '/schemes/$id'
     | '/eligibility'
+    | '/.mcp/invoke-tool/$tool'
     | '/api/live/stream'
     | '/exams/state/$state'
   id:
@@ -206,13 +253,17 @@ export interface FileRouteTypes {
     | '/eligibility'
     | '/exams'
     | '/faq'
+    | '/mcp'
     | '/news'
     | '/privacy'
     | '/services'
     | '/sitemap.xml'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/eligibility/results'
     | '/schemes/$id'
     | '/eligibility/'
+    | '/.mcp/invoke-tool/$tool'
     | '/api/live/stream'
     | '/exams/state/$state'
   fileRoutesById: FileRoutesById
@@ -225,11 +276,15 @@ export interface RootRouteChildren {
   EligibilityRoute: typeof EligibilityRouteWithChildren
   ExamsRoute: typeof ExamsRouteWithChildren
   FaqRoute: typeof FaqRoute
+  McpRoute: typeof McpRoute
   NewsRoute: typeof NewsRoute
   PrivacyRoute: typeof PrivacyRoute
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   SchemesIdRoute: typeof SchemesIdRoute
+  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiLiveStreamRoute: typeof ApiLiveStreamRoute
 }
 
@@ -261,6 +316,13 @@ declare module '@tanstack/react-router' {
       path: '/news'
       fullPath: '/news'
       preLoaderRoute: typeof NewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -333,6 +395,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EligibilityResultsRouteImport
       parentRoute: typeof EligibilityRoute
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/exams/state/$state': {
       id: '/exams/state/$state'
       path: '/state/$state'
@@ -345,6 +421,13 @@ declare module '@tanstack/react-router' {
       path: '/api/live/stream'
       fullPath: '/api/live/stream'
       preLoaderRoute: typeof ApiLiveStreamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -382,11 +465,16 @@ const rootRouteChildren: RootRouteChildren = {
   EligibilityRoute: EligibilityRouteWithChildren,
   ExamsRoute: ExamsRouteWithChildren,
   FaqRoute: FaqRoute,
+  McpRoute: McpRoute,
   NewsRoute: NewsRoute,
   PrivacyRoute: PrivacyRoute,
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   SchemesIdRoute: SchemesIdRoute,
+  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiLiveStreamRoute: ApiLiveStreamRoute,
 }
 export const routeTree = rootRouteImport
