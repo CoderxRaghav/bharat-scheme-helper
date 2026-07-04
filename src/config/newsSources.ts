@@ -127,7 +127,7 @@ export function getSource(id: NewsSourceId): NewsSource {
 }
 
 export function getSourceUrl(id: NewsSourceId): string {
-  const s = NEWS_SOURCES[id];
+  const s: NewsSource = NEWS_SOURCES[id];
   return s.deepLink ?? s.homepage;
 }
 
