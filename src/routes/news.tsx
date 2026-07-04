@@ -100,6 +100,9 @@ function NewsPage() {
         },
       );
     },
+  });
+
+
 
   // Link-validation — pings every source in the config every 15 min so we
   // can degrade dead links to a "source unavailable" pill.
