@@ -2,11 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertCircle } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { useMotionPreset } from "@/hooks/useMotionPreset";
 import { LiveBadge } from "@/components/LiveBadge";
 import { fetchLiveNews } from "@/lib/liveNews.functions";
 import { useLiveStream, type LiveStreamItem } from "@/hooks/useLiveStream";
+import { NEWS_SOURCES, getSourceUrl, type NewsSourceId } from "@/config/newsSources";
+import { checkSourceHealth } from "@/lib/sourceHealth.functions";
 
 
 
@@ -31,25 +34,30 @@ interface NewsItem {
   title: string;
   summary: string;
   date: string;
+  sourceId?: NewsSourceId;
   source: string;
   url: string;
   tag: Tag;
   hot?: boolean;
 }
 
+// Curated fallback list — source URLs come from src/config/newsSources.ts so
+// dead links can be fixed in one place.
+const src = (id: NewsSourceId) => ({ sourceId: id, source: NEWS_SOURCES[id].name, url: getSourceUrl(id) });
+
 const NEWS: NewsItem[] = [
-  { id: "1", title: "Free Aadhaar update deadline extended to 14 June 2026", summary: "UIDAI extends the free online demographic update window. Update your address and details on myAadhaar without paying the ₹50 fee.", date: "2026-05-29", source: "UIDAI", url: "https://uidai.gov.in", tag: "Aadhaar", hot: true },
-  { id: "2", title: "PAN 2.0 rollout: QR-enabled cards now default", summary: "Income Tax Department's PAN 2.0 system issues new PAN cards with dynamic QR. Existing PANs remain valid; reprint is optional and free online.", date: "2026-05-22", source: "Income Tax Dept", url: "https://www.incometax.gov.in/iec/foportal/", tag: "PAN", hot: true },
-  { id: "3", title: "Tatkaal passport appointments now bookable 3 days in advance", summary: "Ministry of External Affairs widens the Tatkaal slot window from 1 to 3 working days, easing last-minute travel bookings.", date: "2026-05-18", source: "Passport Seva", url: "https://passportindia.gov.in", tag: "Passport" },
-  { id: "4", title: "PM-KISAN 17th installment credited to 9.5 crore farmers", summary: "₹2,000 instalment released via DBT. Beneficiaries with pending eKYC are urged to complete it on pmkisan.gov.in to avoid block in next cycle.", date: "2026-05-15", source: "Min. of Agriculture", url: "https://pmkisan.gov.in", tag: "Scheme", hot: true },
-  { id: "5", title: "Driving Licence: Aadhaar-based contactless renewal live in 22 states", summary: "Parivahan rolls out fully online DL renewal — no RTO visit if biometric Aadhaar e-KYC succeeds and address is unchanged.", date: "2026-05-11", source: "MoRTH", url: "https://parivahan.gov.in", tag: "Driving Licence" },
-  { id: "6", title: "Ayushman Vay Vandana cards: 1.2 crore seniors enrolled", summary: "Universal ₹5L health cover for citizens 70+ crosses milestone. Apply at pmjay.gov.in or nearest CSC with Aadhaar only.", date: "2026-05-08", source: "NHA", url: "https://pmjay.gov.in", tag: "Scheme" },
-  { id: "7", title: "Ration card portability: One Nation One Ration covers all districts", summary: "Migrant workers can now lift their full PDS entitlement from any Fair Price Shop nationwide; biometric Aadhaar required at PoS.", date: "2026-05-03", source: "Dept. of Food & PD", url: "https://nfsa.gov.in", tag: "Ration" },
-  { id: "8", title: "Income Tax: New Form 16 format mandates AIS reconciliation", summary: "Employers must issue revised Form 16 aligning with Annual Information Statement. Helps salaried taxpayers pre-fill ITRs accurately.", date: "2026-04-28", source: "CBDT", url: "https://www.incometax.gov.in/iec/foportal/", tag: "Tax" },
-  { id: "9", title: "NPS Vatsalya enrolment crosses 5 lakh accounts", summary: "Parents enrolling minors in National Pension Scheme reaches new milestone. Minimum ₹1,000/year; transfers to regular NPS at age 18.", date: "2026-04-24", source: "PFRDA", url: "https://www.npscra.proteantech.in/", tag: "Pension" },
-  { id: "10", title: "Scholarship portal NSP 2.0 opens for AY 2026-27", summary: "Pre-matric and post-matric applications now accept Digilocker documents directly. Deadline for fresh applications: 31 October.", date: "2026-04-20", source: "Min. of Education", url: "https://scholarships.gov.in", tag: "Scheme" },
-  { id: "11", title: "Aadhaar–Mobile linking: 10-fingerprint authentication phased in", summary: "UIDAI begins phased rollout of multi-finger fusion auth for high-trust transactions like bank account opening and SIM verification.", date: "2026-04-15", source: "UIDAI", url: "https://uidai.gov.in", tag: "Aadhaar" },
-  { id: "12", title: "PAN–Aadhaar linking final deadline: PAN inoperative without it", summary: "Unlinked PANs become inoperative — refunds withheld and TDS deducted at higher rates. Link instantly on incometax.gov.in for ₹1,000 fee.", date: "2026-04-10", source: "Income Tax Dept", url: "https://www.incometax.gov.in/iec/foportal/", tag: "PAN" },
+  { id: "1", title: "Free Aadhaar update deadline extended to 14 June 2026", summary: "UIDAI extends the free online demographic update window. Update your address and details on myAadhaar without paying the ₹50 fee.", date: "2026-05-29", tag: "Aadhaar", hot: true, ...src("uidai") },
+  { id: "2", title: "PAN 2.0 rollout: QR-enabled cards now default", summary: "Income Tax Department's PAN 2.0 system issues new PAN cards with dynamic QR. Existing PANs remain valid; reprint is optional and free online.", date: "2026-05-22", tag: "PAN", hot: true, ...src("incomeTax") },
+  { id: "3", title: "Tatkaal passport appointments now bookable 3 days in advance", summary: "Ministry of External Affairs widens the Tatkaal slot window from 1 to 3 working days, easing last-minute travel bookings.", date: "2026-05-18", tag: "Passport", ...src("passportSeva") },
+  { id: "4", title: "PM-KISAN 17th installment credited to 9.5 crore farmers", summary: "₹2,000 instalment released via DBT. Beneficiaries with pending eKYC are urged to complete it on pmkisan.gov.in to avoid block in next cycle.", date: "2026-05-15", tag: "Scheme", hot: true, ...src("pmKisan") },
+  { id: "5", title: "Driving Licence: Aadhaar-based contactless renewal live in 22 states", summary: "Parivahan rolls out fully online DL renewal — no RTO visit if biometric Aadhaar e-KYC succeeds and address is unchanged.", date: "2026-05-11", tag: "Driving Licence", ...src("parivahan") },
+  { id: "6", title: "Ayushman Vay Vandana cards: 1.2 crore seniors enrolled", summary: "Universal ₹5L health cover for citizens 70+ crosses milestone. Apply at pmjay.gov.in or nearest CSC with Aadhaar only.", date: "2026-05-08", tag: "Scheme", ...src("pmjay") },
+  { id: "7", title: "Ration card portability: One Nation One Ration covers all districts", summary: "Migrant workers can now lift their full PDS entitlement from any Fair Price Shop nationwide; biometric Aadhaar required at PoS.", date: "2026-05-03", tag: "Ration", ...src("nfsa") },
+  { id: "8", title: "Income Tax: New Form 16 format mandates AIS reconciliation", summary: "Employers must issue revised Form 16 aligning with Annual Information Statement. Helps salaried taxpayers pre-fill ITRs accurately.", date: "2026-04-28", tag: "Tax", ...src("cbdt") },
+  { id: "9", title: "NPS Vatsalya enrolment crosses 5 lakh accounts", summary: "Parents enrolling minors in National Pension Scheme reaches new milestone. Minimum ₹1,000/year; transfers to regular NPS at age 18.", date: "2026-04-24", tag: "Pension", ...src("nps") },
+  { id: "10", title: "Scholarship portal NSP 2.0 opens for AY 2026-27", summary: "Pre-matric and post-matric applications now accept Digilocker documents directly. Deadline for fresh applications: 31 October.", date: "2026-04-20", tag: "Scheme", ...src("nsp") },
+  { id: "11", title: "Aadhaar–Mobile linking: 10-fingerprint authentication phased in", summary: "UIDAI begins phased rollout of multi-finger fusion auth for high-trust transactions like bank account opening and SIM verification.", date: "2026-04-15", tag: "Aadhaar", ...src("uidai") },
+  { id: "12", title: "PAN–Aadhaar linking final deadline: PAN inoperative without it", summary: "Unlinked PANs become inoperative — refunds withheld and TDS deducted at higher rates. Link instantly on incometax.gov.in for ₹1,000 fee.", date: "2026-04-10", tag: "PAN", ...src("incomeTax") },
 ];
 
 const TAGS: ("All" | Tag)[] = ["All", "Aadhaar", "PAN", "Passport", "Scheme", "Driving Licence", "Ration", "Tax", "Pension"];
@@ -94,12 +102,28 @@ function NewsPage() {
     },
   });
 
+
+
+  // Link-validation — pings every source in the config every 15 min so we
+  // can degrade dead links to a "source unavailable" pill.
+  const healthQuery = useQuery({
+    queryKey: ["source-health"],
+    queryFn: () => checkSourceHealth(),
+    staleTime: 10 * 60 * 1000,
+    refetchInterval: 15 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+  const isUnavailable = (sourceId?: NewsSourceId) =>
+    !!sourceId && healthQuery.data?.health?.[sourceId] === false;
+
+
   const merged = useMemo(() => {
     const live = (liveQuery.data?.items ?? []).map((n) => ({
       id: n.id,
       title: n.title,
       summary: n.summary || "Tap to read the full update from the source.",
       date: n.date,
+      sourceId: undefined as NewsSourceId | undefined,
       source: n.source,
       url: n.url,
       tag: n.tag,
@@ -149,27 +173,42 @@ function NewsPage() {
 
         {/* Hot strip */}
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {hot.map((n, i) => (
-            <motion.a
-              key={n.id}
-              href={n.url}
-              target="_blank"
-              rel="noreferrer"
-              initial={{ opacity: 0, y: m.reduced ? 0 : 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: m.duration(0.45), delay: m.stagger(0.06) * i }}
-              className="group block rounded-2xl border border-saffron/30 bg-saffron-soft/40 p-5 transition-all hover:-translate-y-0.5 hover:border-saffron hover:shadow-elevated"
-            >
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-1.5 w-1.5 rounded-full bg-saffron motion-safe:animate-pulse" />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-saffron">Hot · {n.tag}</span>
-              </div>
-              <h3 className="mt-3 text-base font-semibold leading-snug text-foreground">{n.title}</h3>
-              <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{n.summary}</p>
-              <p className="mt-4 text-[11px] text-muted-foreground">{formatDate(n.date)} · {n.source}</p>
-            </motion.a>
-          ))}
+          {hot.map((n, i) => {
+            const dead = isUnavailable(n.sourceId);
+            const Tag = dead ? motion.div : motion.a;
+            const linkProps = dead
+              ? { "aria-disabled": true as const, role: "article" as const }
+              : { href: n.url, target: "_blank" as const, rel: "noreferrer" };
+            return (
+              <Tag
+                key={n.id}
+                {...linkProps}
+                initial={{ opacity: 0, y: m.reduced ? 0 : 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: m.duration(0.45), delay: m.stagger(0.06) * i }}
+                className={`group block rounded-2xl border p-5 transition-all ${
+                  dead
+                    ? "cursor-not-allowed border-destructive/30 bg-destructive/5 opacity-90"
+                    : "border-saffron/30 bg-saffron-soft/40 hover:-translate-y-0.5 hover:border-saffron hover:shadow-elevated"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <span className={`inline-flex h-1.5 w-1.5 rounded-full ${dead ? "bg-destructive" : "bg-saffron motion-safe:animate-pulse"}`} />
+                  <span className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${dead ? "text-destructive" : "text-saffron"}`}>
+                    {dead ? `Source unavailable · ${n.tag}` : `Hot · ${n.tag}`}
+                  </span>
+                </div>
+                <h3 className="mt-3 text-base font-semibold leading-snug text-foreground">{n.title}</h3>
+                <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{n.summary}</p>
+                <p className="mt-4 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  {dead && <AlertCircle className="h-3 w-3 text-destructive" aria-hidden />}
+                  {formatDate(n.date)} · {n.source}
+                  {dead && <span className="ml-1 text-destructive">(link temporarily down)</span>}
+                </p>
+              </Tag>
+            );
+          })}
         </div>
 
         {/* Tag filter */}
@@ -191,32 +230,53 @@ function NewsPage() {
 
         {/* List */}
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-          {items.map((n, i) => (
-            <motion.li
-              key={n.id}
-              initial={{ opacity: 0, y: m.reduced ? 0 : 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: m.duration(0.4), delay: m.stagger(0.04) * (i % 6) }}
-            >
-              <a
-                href={n.url}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-saffron/40 hover:shadow-soft"
-              >
+          {items.map((n, i) => {
+            const dead = isUnavailable(n.sourceId);
+            const cardClass = `group flex h-full flex-col rounded-2xl border p-5 transition-all ${
+              dead
+                ? "cursor-not-allowed border-destructive/30 bg-destructive/5"
+                : "border-border bg-card hover:-translate-y-0.5 hover:border-saffron/40 hover:shadow-soft"
+            }`;
+            const body = (
+              <>
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-india-green-soft px-2.5 py-0.5 text-[10px] font-medium text-india-green">{n.tag}</span>
                   <span className="text-[11px] text-muted-foreground">{formatDate(n.date)}</span>
                 </div>
-                <h3 className="mt-3 text-base font-semibold leading-snug text-foreground group-hover:text-saffron">{n.title}</h3>
+                <h3 className={`mt-3 text-base font-semibold leading-snug text-foreground ${dead ? "" : "group-hover:text-saffron"}`}>{n.title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{n.summary}</p>
-                <p className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                  Source: {n.source} <span className="transition-transform group-hover:translate-x-0.5">↗</span>
-                </p>
-              </a>
-            </motion.li>
-          ))}
+                {dead ? (
+                  <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-destructive">
+                    <AlertCircle className="h-3.5 w-3.5" aria-hidden />
+                    {n.source} · source unavailable right now
+                  </p>
+                ) : (
+                  <p className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                    Source: {n.source} <span className="transition-transform group-hover:translate-x-0.5">↗</span>
+                  </p>
+                )}
+              </>
+            );
+            return (
+              <motion.li
+                key={n.id}
+                initial={{ opacity: 0, y: m.reduced ? 0 : 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: m.duration(0.4), delay: m.stagger(0.04) * (i % 6) }}
+              >
+                {dead ? (
+                  <div className={cardClass} role="article" aria-label={`${n.title} — source unavailable`}>
+                    {body}
+                  </div>
+                ) : (
+                  <a href={n.url} target="_blank" rel="noreferrer" className={cardClass}>
+                    {body}
+                  </a>
+                )}
+              </motion.li>
+            );
+          })}
         </ul>
 
         <div className="mt-12 rounded-2xl border border-border bg-card/70 p-6 text-center backdrop-blur">
