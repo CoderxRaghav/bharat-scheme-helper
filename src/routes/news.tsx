@@ -173,27 +173,42 @@ function NewsPage() {
 
         {/* Hot strip */}
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {hot.map((n, i) => (
-            <motion.a
-              key={n.id}
-              href={n.url}
-              target="_blank"
-              rel="noreferrer"
-              initial={{ opacity: 0, y: m.reduced ? 0 : 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: m.duration(0.45), delay: m.stagger(0.06) * i }}
-              className="group block rounded-2xl border border-saffron/30 bg-saffron-soft/40 p-5 transition-all hover:-translate-y-0.5 hover:border-saffron hover:shadow-elevated"
-            >
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-1.5 w-1.5 rounded-full bg-saffron motion-safe:animate-pulse" />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-saffron">Hot · {n.tag}</span>
-              </div>
-              <h3 className="mt-3 text-base font-semibold leading-snug text-foreground">{n.title}</h3>
-              <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{n.summary}</p>
-              <p className="mt-4 text-[11px] text-muted-foreground">{formatDate(n.date)} · {n.source}</p>
-            </motion.a>
-          ))}
+          {hot.map((n, i) => {
+            const dead = isUnavailable(n.sourceId);
+            const Tag = dead ? motion.div : motion.a;
+            const linkProps = dead
+              ? { "aria-disabled": true as const, role: "article" as const }
+              : { href: n.url, target: "_blank" as const, rel: "noreferrer" };
+            return (
+              <Tag
+                key={n.id}
+                {...linkProps}
+                initial={{ opacity: 0, y: m.reduced ? 0 : 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: m.duration(0.45), delay: m.stagger(0.06) * i }}
+                className={`group block rounded-2xl border p-5 transition-all ${
+                  dead
+                    ? "cursor-not-allowed border-destructive/30 bg-destructive/5 opacity-90"
+                    : "border-saffron/30 bg-saffron-soft/40 hover:-translate-y-0.5 hover:border-saffron hover:shadow-elevated"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <span className={`inline-flex h-1.5 w-1.5 rounded-full ${dead ? "bg-destructive" : "bg-saffron motion-safe:animate-pulse"}`} />
+                  <span className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${dead ? "text-destructive" : "text-saffron"}`}>
+                    {dead ? `Source unavailable · ${n.tag}` : `Hot · ${n.tag}`}
+                  </span>
+                </div>
+                <h3 className="mt-3 text-base font-semibold leading-snug text-foreground">{n.title}</h3>
+                <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{n.summary}</p>
+                <p className="mt-4 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  {dead && <AlertCircle className="h-3 w-3 text-destructive" aria-hidden />}
+                  {formatDate(n.date)} · {n.source}
+                  {dead && <span className="ml-1 text-destructive">(link temporarily down)</span>}
+                </p>
+              </Tag>
+            );
+          })}
         </div>
 
         {/* Tag filter */}
