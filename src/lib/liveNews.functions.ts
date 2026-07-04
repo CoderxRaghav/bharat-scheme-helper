@@ -10,16 +10,7 @@ export type LiveNewsItem = {
   tag: string;
 };
 
-const FEEDS: { tag: string; query: string }[] = [
-  { tag: "Aadhaar", query: "Aadhaar UIDAI India" },
-  { tag: "PAN", query: "PAN card Income Tax India" },
-  { tag: "Passport", query: "Passport Seva India" },
-  { tag: "Scheme", query: "government scheme India launch deadline" },
-  { tag: "Driving Licence", query: "driving licence Parivahan India" },
-  { tag: "Ration", query: "ration card PDS India" },
-  { tag: "Tax", query: "income tax India ITR CBDT" },
-  { tag: "Pension", query: "NPS pension PFRDA India" },
-];
+import { LIVE_NEWS_FEEDS as FEEDS, LIVE_EXAM_FEEDS } from "@/config/newsSources";
 
 function decode(s: string) {
   return s
