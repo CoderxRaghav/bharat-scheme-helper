@@ -100,7 +100,19 @@ function NewsPage() {
         },
       );
     },
+
+  // Link-validation — pings every source in the config every 15 min so we
+  // can degrade dead links to a "source unavailable" pill.
+  const healthQuery = useQuery({
+    queryKey: ["source-health"],
+    queryFn: () => checkSourceHealth(),
+    staleTime: 10 * 60 * 1000,
+    refetchInterval: 15 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
+  const isUnavailable = (sourceId?: NewsSourceId) =>
+    !!sourceId && healthQuery.data?.health?.[sourceId] === false;
+
 
   const merged = useMemo(() => {
     const live = (liveQuery.data?.items ?? []).map((n) => ({
