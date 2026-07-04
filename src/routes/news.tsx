@@ -123,6 +123,7 @@ function NewsPage() {
       title: n.title,
       summary: n.summary || "Tap to read the full update from the source.",
       date: n.date,
+      sourceId: undefined as NewsSourceId | undefined,
       source: n.source,
       url: n.url,
       tag: n.tag,
