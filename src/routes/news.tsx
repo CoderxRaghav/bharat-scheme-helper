@@ -230,32 +230,53 @@ function NewsPage() {
 
         {/* List */}
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-          {items.map((n, i) => (
-            <motion.li
-              key={n.id}
-              initial={{ opacity: 0, y: m.reduced ? 0 : 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: m.duration(0.4), delay: m.stagger(0.04) * (i % 6) }}
-            >
-              <a
-                href={n.url}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-saffron/40 hover:shadow-soft"
-              >
+          {items.map((n, i) => {
+            const dead = isUnavailable(n.sourceId);
+            const cardClass = `group flex h-full flex-col rounded-2xl border p-5 transition-all ${
+              dead
+                ? "cursor-not-allowed border-destructive/30 bg-destructive/5"
+                : "border-border bg-card hover:-translate-y-0.5 hover:border-saffron/40 hover:shadow-soft"
+            }`;
+            const body = (
+              <>
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-india-green-soft px-2.5 py-0.5 text-[10px] font-medium text-india-green">{n.tag}</span>
                   <span className="text-[11px] text-muted-foreground">{formatDate(n.date)}</span>
                 </div>
-                <h3 className="mt-3 text-base font-semibold leading-snug text-foreground group-hover:text-saffron">{n.title}</h3>
+                <h3 className={`mt-3 text-base font-semibold leading-snug text-foreground ${dead ? "" : "group-hover:text-saffron"}`}>{n.title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{n.summary}</p>
-                <p className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                  Source: {n.source} <span className="transition-transform group-hover:translate-x-0.5">↗</span>
-                </p>
-              </a>
-            </motion.li>
-          ))}
+                {dead ? (
+                  <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-destructive">
+                    <AlertCircle className="h-3.5 w-3.5" aria-hidden />
+                    {n.source} · source unavailable right now
+                  </p>
+                ) : (
+                  <p className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                    Source: {n.source} <span className="transition-transform group-hover:translate-x-0.5">↗</span>
+                  </p>
+                )}
+              </>
+            );
+            return (
+              <motion.li
+                key={n.id}
+                initial={{ opacity: 0, y: m.reduced ? 0 : 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: m.duration(0.4), delay: m.stagger(0.04) * (i % 6) }}
+              >
+                {dead ? (
+                  <div className={cardClass} role="article" aria-label={`${n.title} — source unavailable`}>
+                    {body}
+                  </div>
+                ) : (
+                  <a href={n.url} target="_blank" rel="noreferrer" className={cardClass}>
+                    {body}
+                  </a>
+                )}
+              </motion.li>
+            );
+          })}
         </ul>
 
         <div className="mt-12 rounded-2xl border border-border bg-card/70 p-6 text-center backdrop-blur">
