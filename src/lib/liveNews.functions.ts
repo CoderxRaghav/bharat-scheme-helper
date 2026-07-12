@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { LIVE_NEWS_FEEDS as FEEDS, LIVE_EXAM_FEEDS } from "@/config/newsSources";
-import { fetchGoogleNewsFeeds, LIVE_NEWS_FRESHNESS_DAYS, type LiveNewsItem } from "@/lib/liveNews.shared";
+import { fetchGoogleNewsFeeds, LIVE_NEWS_FRESHNESS_DAYS } from "@/lib/liveNews.shared";
 
 export type { LiveFetchDebug, LiveNewsItem } from "@/lib/liveNews.shared";
 

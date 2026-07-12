@@ -82,22 +82,22 @@ function NewsPage() {
     channel: "news",
     event: "news",
     onPayload: (payload) => {
-        queryClient.setQueryData<{ items: LiveStreamItem[]; fetchedAt: string; freshAfter?: string; debug?: LiveFetchDebug } | undefined>(
+      queryClient.setQueryData<{ items: LiveStreamItem[]; fetchedAt: string; freshAfter?: string; debug?: LiveFetchDebug } | undefined>(
         ["live-news"],
         (prev) => {
           const existing = prev?.items ?? [];
           if (payload.initial) {
-              return { items: payload.items, fetchedAt: payload.fetchedAt, freshAfter: payload.freshAfter, debug: payload.debug };
+            return { items: payload.items, fetchedAt: payload.fetchedAt, freshAfter: payload.freshAfter, debug: payload.debug };
           }
           const seenIds = new Set(existing.map((i) => i.id));
           const additions = payload.items.filter((i) => !seenIds.has(i.id));
           if (additions.length === 0) {
-              return { items: existing, fetchedAt: payload.fetchedAt, freshAfter: payload.freshAfter, debug: payload.debug ?? prev?.debug };
+            return { items: existing, fetchedAt: payload.fetchedAt, freshAfter: payload.freshAfter, debug: payload.debug ?? prev?.debug };
           }
           const merged = [...additions, ...existing]
             .sort((a, b) => (a.date < b.date ? 1 : -1))
             .slice(0, 60);
-            return { items: merged, fetchedAt: payload.fetchedAt, freshAfter: payload.freshAfter, debug: payload.debug ?? prev?.debug };
+          return { items: merged, fetchedAt: payload.fetchedAt, freshAfter: payload.freshAfter, debug: payload.debug ?? prev?.debug };
         },
       );
     },
