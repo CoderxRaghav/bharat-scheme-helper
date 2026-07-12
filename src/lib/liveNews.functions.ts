@@ -54,8 +54,16 @@ function parseRss(xml: string, tag: string): LiveNewsItem[] {
 export const fetchLiveNews = createServerFn({ method: "GET" }).handler(async () => {
   const results = await Promise.allSettled(
     FEEDS.map(async ({ tag, query }) => {
-      const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-IN&gl=IN&ceid=IN:en`;
-      const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 ApplyWiseBot" } });
+      const bust = Math.floor(Date.now() / 60_000);
+      const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-IN&gl=IN&ceid=IN:en&_=${bust}`;
+      const res = await fetch(url, {
+        headers: {
+          "user-agent": "Mozilla/5.0 ApplyWiseBot",
+          "cache-control": "no-cache",
+          pragma: "no-cache",
+        },
+        cache: "no-store",
+      });
       if (!res.ok) return [];
       const xml = await res.text();
       return parseRss(xml, tag).slice(0, 4);
