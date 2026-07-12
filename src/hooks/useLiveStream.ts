@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { LiveFetchDebug } from "@/lib/liveNews.shared";
 
 export type LiveStreamItem = {
   id: string;
@@ -8,11 +9,15 @@ export type LiveStreamItem = {
   source: string;
   url: string;
   tag: string;
+  feedUrl?: string;
+  sourceItemId?: string;
 };
 
 export type LiveStreamPayload = {
   items: LiveStreamItem[];
   fetchedAt: string;
+  freshAfter?: string;
+  debug?: LiveFetchDebug;
   initial: boolean;
 };
 
