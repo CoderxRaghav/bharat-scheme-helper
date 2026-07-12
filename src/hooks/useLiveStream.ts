@@ -8,11 +8,17 @@ export type LiveStreamItem = {
   source: string;
   url: string;
   tag: string;
+  feedUrl?: string;
+  sourceItemId?: string;
 };
+
+import type { LiveFetchDebug } from "@/lib/liveNews.shared";
 
 export type LiveStreamPayload = {
   items: LiveStreamItem[];
   fetchedAt: string;
+  freshAfter?: string;
+  debug?: LiveFetchDebug;
   initial: boolean;
 };
 
