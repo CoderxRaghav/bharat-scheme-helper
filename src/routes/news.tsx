@@ -82,7 +82,6 @@ function NewsPage() {
     channel: "news",
     event: "news",
     onPayload: (payload) => {
-      queryClient.setQueryData<{ items: LiveStreamItem[]; fetchedAt: string } | undefined>(
         queryClient.setQueryData<{ items: LiveStreamItem[]; fetchedAt: string; freshAfter?: string; debug?: LiveFetchDebug } | undefined>(
         ["live-news"],
         (prev) => {
