@@ -75,11 +75,17 @@ function parseRss(xml: string, tag: string): Item[] {
 async function fetchFeeds(feeds: FeedDef[], perFeed: number): Promise<Item[]> {
   const results = await Promise.allSettled(
     feeds.map(async ({ tag, query }) => {
+      const bust = Math.floor(Date.now() / 60_000);
       const url = `https://news.google.com/rss/search?q=${encodeURIComponent(
         query,
-      )}&hl=en-IN&gl=IN&ceid=IN:en`;
+      )}&hl=en-IN&gl=IN&ceid=IN:en&_=${bust}`;
       const res = await fetch(url, {
-        headers: { "user-agent": "Mozilla/5.0 ApplyWiseBot" },
+        headers: {
+          "user-agent": "Mozilla/5.0 ApplyWiseBot",
+          "cache-control": "no-cache",
+          pragma: "no-cache",
+        },
+        cache: "no-store",
       });
       if (!res.ok) return [];
       const xml = await res.text();
