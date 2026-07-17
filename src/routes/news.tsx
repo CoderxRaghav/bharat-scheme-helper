@@ -152,8 +152,6 @@ function NewsPage() {
     liveQuery.data?.fetchedAt ??
     (liveQuery.dataUpdatedAt ? new Date(liveQuery.dataUpdatedAt).toISOString() : null);
   const liveLabel = streamConnected ? "Live · streaming" : "Live";
-  const debug = liveQuery.data?.debug;
-  const renderedDebugItems = items.slice(0, 12).map((item) => ({ id: item.id, date: item.date, source: item.source }));
 
 
   return (
