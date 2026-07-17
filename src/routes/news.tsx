@@ -75,13 +75,12 @@ function NewsPage() {
   const m = useMotionPreset();
   const queryClient = useQueryClient();
 
-  const liveQuery = useQuery({
-    queryKey: ["live-news"],
-    queryFn: () => fetchLiveNews(),
-    // Polling is a safety net; the SSE stream (below) is the primary channel.
-    refetchInterval: 120_000,
+  const liveQuery = useSuspenseQuery({
+    ...liveNewsQueryOptions,
+    // Polling as a safety net; SSE stream (below) is the primary channel.
+    refetchInterval: 10_000,
     refetchOnWindowFocus: true,
-    staleTime: 30_000,
+    refetchOnMount: "always",
   });
 
   // Real-time push channel — merges new items into the query cache instantly.
