@@ -122,11 +122,41 @@ function buildGoogleNewsUrl(query: string, freshnessDays: number, fetchedAt: Dat
   return `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-IN&gl=IN&ceid=IN:en&_=${fetchedAt.getTime()}`;
 }
 
+type CacheEntry = { at: number; value: { items: LiveNewsItem[]; debug: LiveFetchDebug } };
+// Module-scoped in-memory cache. Lives for the lifetime of a worker
+// instance — a short TTL means multiple visitors within the window share
+// one upstream fetch, so opening the site doesn't retrigger Google News.
+const CACHE = new Map<string, CacheEntry>();
+const STALE_MS = 60_000; // fresh window: return cached without revalidating
+const MAX_AGE_MS = 5 * 60_000; // hard ceiling: refetch after this
+
+let inflight: Map<string, Promise<{ items: LiveNewsItem[]; debug: LiveFetchDebug }>> = new Map();
+
 export async function fetchGoogleNewsFeeds(
   feeds: FeedDef[],
   perFeed: number,
-  options: { freshnessDays?: number } = {},
+  options: { freshnessDays?: number; cacheTtlMs?: number } = {},
 ): Promise<{ items: LiveNewsItem[]; debug: LiveFetchDebug }> {
+  const freshnessDaysKey = options.freshnessDays ?? LIVE_NEWS_FRESHNESS_DAYS;
+  const cacheKey = JSON.stringify({ feeds: feeds.map((f) => `${f.tag}::${f.query}`), perFeed, freshnessDaysKey });
+  const ttl = options.cacheTtlMs ?? STALE_MS;
+  const now = Date.now();
+
+  const cached = CACHE.get(cacheKey);
+  if (cached && now - cached.at < ttl) {
+    return cached.value;
+  }
+
+  // Coalesce concurrent callers so only one upstream fetch runs per key.
+  const existing = inflight.get(cacheKey);
+  if (existing) {
+    // If we have any cached value at all under the hard ceiling, return it
+    // immediately (stale-while-revalidate) — otherwise await the inflight.
+    if (cached && now - cached.at < MAX_AGE_MS) return cached.value;
+    return existing;
+  }
+
+  const promise = (async () => {
   const fetchedAtDate = new Date();
   const freshnessDays = options.freshnessDays ?? LIVE_NEWS_FRESHNESS_DAYS;
   const freshAfterDate = new Date(fetchedAtDate.getTime() - freshnessDays * MS_PER_DAY);
@@ -224,4 +254,18 @@ export async function fetchGoogleNewsFeeds(
       feeds: feedsDebug,
     },
   };
+  })();
+
+  inflight.set(cacheKey, promise);
+  try {
+    const value = await promise;
+    CACHE.set(cacheKey, { at: Date.now(), value });
+    return value;
+  } catch (err) {
+    // On error, fall back to any cached value under the hard ceiling.
+    if (cached && Date.now() - cached.at < MAX_AGE_MS) return cached.value;
+    throw err;
+  } finally {
+    inflight.delete(cacheKey);
+  }
 }
