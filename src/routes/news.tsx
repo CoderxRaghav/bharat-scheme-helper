@@ -293,7 +293,7 @@ function NewsPage() {
           <div className="mt-6 rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
             <p className="text-sm font-medium text-foreground">No fresh live news items returned yet.</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              The page is filtering out older results and only accepts items newer than {debug?.freshAfter ? formatDate(debug.freshAfter) : `${LIVE_NEWS_FRESHNESS_DAYS} days ago`}.
+              The page is filtering out older results and only accepts items from the last {LIVE_NEWS_FRESHNESS_DAYS} days.
             </p>
           </div>
         )}
