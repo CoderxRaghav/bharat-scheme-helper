@@ -254,4 +254,18 @@ export async function fetchGoogleNewsFeeds(
       feeds: feedsDebug,
     },
   };
+  })();
+
+  inflight.set(cacheKey, promise);
+  try {
+    const value = await promise;
+    CACHE.set(cacheKey, { at: Date.now(), value });
+    return value;
+  } catch (err) {
+    // On error, fall back to any cached value under the hard ceiling.
+    if (cached && Date.now() - cached.at < MAX_AGE_MS) return cached.value;
+    throw err;
+  } finally {
+    inflight.delete(cacheKey);
+  }
 }
