@@ -180,12 +180,6 @@ function NewsPage() {
 
         </motion.div>
 
-        <LiveNewsDebugPanel
-          debug={debug}
-          isFetching={liveQuery.isFetching}
-          renderedItems={renderedDebugItems}
-          updatedAt={updatedAt}
-        />
 
         {/* Hot strip */}
         <div className="mt-10 grid gap-4 md:grid-cols-3">
