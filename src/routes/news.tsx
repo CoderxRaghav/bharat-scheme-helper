@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { useMotionPreset } from "@/hooks/useMotionPreset";
@@ -11,6 +11,12 @@ import { useLiveStream, type LiveStreamItem } from "@/hooks/useLiveStream";
 import { NEWS_SOURCES, getSourceUrl, type NewsSourceId } from "@/config/newsSources";
 import { checkSourceHealth } from "@/lib/sourceHealth.functions";
 import { LIVE_NEWS_FRESHNESS_DAYS, type LiveFetchDebug } from "@/lib/liveNews.shared";
+
+const liveNewsQueryOptions = queryOptions({
+  queryKey: ["live-news"],
+  queryFn: () => fetchLiveNews(),
+  staleTime: 10_000,
+});
 
 
 
