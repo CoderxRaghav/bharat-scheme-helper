@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { useMotionPreset } from "@/hooks/useMotionPreset";
@@ -11,6 +11,12 @@ import { useLiveStream, type LiveStreamItem } from "@/hooks/useLiveStream";
 import { NEWS_SOURCES, getSourceUrl, type NewsSourceId } from "@/config/newsSources";
 import { checkSourceHealth } from "@/lib/sourceHealth.functions";
 import { LIVE_NEWS_FRESHNESS_DAYS, type LiveFetchDebug } from "@/lib/liveNews.shared";
+
+const liveNewsQueryOptions = queryOptions({
+  queryKey: ["live-news"],
+  queryFn: () => fetchLiveNews(),
+  staleTime: 10_000,
+});
 
 
 
@@ -25,6 +31,7 @@ export const Route = createFileRoute("/news")({
     ],
     links: [{ rel: "canonical", href: "/news" }],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(liveNewsQueryOptions),
   component: NewsPage,
 });
 
@@ -68,13 +75,12 @@ function NewsPage() {
   const m = useMotionPreset();
   const queryClient = useQueryClient();
 
-  const liveQuery = useQuery({
-    queryKey: ["live-news"],
-    queryFn: () => fetchLiveNews(),
-    // Polling is a safety net; the SSE stream (below) is the primary channel.
-    refetchInterval: 120_000,
+  const liveQuery = useSuspenseQuery({
+    ...liveNewsQueryOptions,
+    // Polling as a safety net; SSE stream (below) is the primary channel.
+    refetchInterval: 10_000,
     refetchOnWindowFocus: true,
-    staleTime: 30_000,
+    refetchOnMount: "always",
   });
 
   // Real-time push channel — merges new items into the query cache instantly.
@@ -146,8 +152,6 @@ function NewsPage() {
     liveQuery.data?.fetchedAt ??
     (liveQuery.dataUpdatedAt ? new Date(liveQuery.dataUpdatedAt).toISOString() : null);
   const liveLabel = streamConnected ? "Live · streaming" : "Live";
-  const debug = liveQuery.data?.debug;
-  const renderedDebugItems = items.slice(0, 12).map((item) => ({ id: item.id, date: item.date, source: item.source }));
 
 
   return (
@@ -176,12 +180,6 @@ function NewsPage() {
 
         </motion.div>
 
-        <LiveNewsDebugPanel
-          debug={debug}
-          isFetching={liveQuery.isFetching}
-          renderedItems={renderedDebugItems}
-          updatedAt={updatedAt}
-        />
 
         {/* Hot strip */}
         <div className="mt-10 grid gap-4 md:grid-cols-3">
@@ -295,7 +293,7 @@ function NewsPage() {
           <div className="mt-6 rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
             <p className="text-sm font-medium text-foreground">No fresh live news items returned yet.</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              The page is filtering out older results and only accepts items newer than {debug?.freshAfter ? formatDate(debug.freshAfter) : `${LIVE_NEWS_FRESHNESS_DAYS} days ago`}.
+              The page is filtering out older results and only accepts items from the last {LIVE_NEWS_FRESHNESS_DAYS} days.
             </p>
           </div>
         )}
@@ -309,91 +307,8 @@ function NewsPage() {
     </PageShell>
   );
 }
-
-function LiveNewsDebugPanel({
-  debug,
-  isFetching,
-  renderedItems,
-  updatedAt,
-}: {
-  debug?: LiveFetchDebug;
-  isFetching: boolean;
-  renderedItems: { id: string; date: string; source: string }[];
-  updatedAt: string | null;
-}) {
-  return (
-    <details open className="mt-6 rounded-2xl border border-border bg-card/70 p-4 text-left backdrop-blur">
-      <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-        Live-news debug · {isFetching ? "fetching" : "ready"}
-      </summary>
-      <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="rounded-xl border border-border/70 bg-background/60 p-3">
-          <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
-            <DebugStat label="Request" value={debug?.requestId ?? "waiting"} />
-            <DebugStat label="Fetched" value={updatedAt ? formatDateTime(updatedAt) : "waiting"} />
-            <DebugStat label="Fresh after" value={debug?.freshAfter ? formatDateTime(debug.freshAfter) : `${LIVE_NEWS_FRESHNESS_DAYS} days window`} />
-            <DebugStat label="Accepted / rejected old" value={debug ? `${debug.acceptedItemCount} / ${debug.rejectedOldItemCount}` : "waiting"} />
-            <DebugStat label="Newest item" value={debug?.newestItemDate ? formatDateTime(debug.newestItemDate) : "none"} />
-            <DebugStat label="Oldest accepted" value={debug?.oldestItemDate ? formatDateTime(debug.oldestItemDate) : "none"} />
-          </div>
-          <div className="mt-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Rendered item IDs</p>
-            <ul className="mt-2 max-h-44 space-y-1 overflow-auto rounded-lg bg-muted/50 p-2 text-[11px]">
-              {renderedItems.length > 0 ? (
-                renderedItems.map((item) => (
-                  <li key={item.id} className="grid gap-1 border-b border-border/60 py-1 last:border-b-0 sm:grid-cols-[1fr_auto]">
-                    <code className="break-all font-mono text-foreground">{item.id}</code>
-                    <span className="text-muted-foreground">{formatDate(item.date)} · {item.source}</span>
-                  </li>
-                ))
-              ) : (
-                <li className="text-muted-foreground">No rendered live item IDs yet.</li>
-              )}
-            </ul>
-          </div>
-        </div>
-        <div className="rounded-xl border border-border/70 bg-background/60 p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Fetched source URLs</p>
-          <ul className="mt-2 max-h-72 space-y-2 overflow-auto text-[11px]">
-            {(debug?.feeds ?? []).map((feed) => (
-              <li key={`${feed.tag}-${feed.url}`} className="rounded-lg bg-muted/50 p-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-foreground">{feed.tag}</span>
-                  <span className="text-muted-foreground">HTTP {feed.status}</span>
-                  <span className="text-muted-foreground">items {feed.acceptedCount}/{feed.receivedCount}</span>
-                </div>
-                <a href={feed.url} target="_blank" rel="noreferrer" className="mt-1 block break-all font-mono text-saffron hover:underline">
-                  {feed.url}
-                </a>
-                {feed.itemIds.length > 0 && (
-                  <p className="mt-1 break-all font-mono text-muted-foreground">IDs: {feed.itemIds.join(", ")}</p>
-                )}
-                {feed.error && <p className="mt-1 text-destructive">{feed.error}</p>}
-              </li>
-            ))}
-            {!debug && <li className="rounded-lg bg-muted/50 p-2 text-muted-foreground">Waiting for the first live fetch.</li>}
-          </ul>
-        </div>
-      </div>
-    </details>
-  );
-}
-
-function DebugStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{label}</div>
-      <div className="mt-0.5 break-words font-mono text-[11px] text-foreground">{value}</div>
-    </div>
-  );
-}
-
 function formatDate(iso: string) {
   const d = new Date(iso);
   return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 }
 
-function formatDateTime(iso: string) {
-  const d = new Date(iso);
-  return d.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-}
