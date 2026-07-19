@@ -27,6 +27,7 @@ import { Route as EligibilityResultsRouteImport } from './routes/eligibility.res
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as ExamsStateStateRouteImport } from './routes/exams.state.$state'
+import { Route as ApiPublicMonitorRouteImport } from './routes/api/public/monitor'
 import { Route as ApiLiveStreamRouteImport } from './routes/api/live/stream'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 
@@ -122,6 +123,11 @@ const ExamsStateStateRoute = ExamsStateStateRouteImport.update({
   path: '/state/$state',
   getParentRoute: () => ExamsRoute,
 } as any)
+const ApiPublicMonitorRoute = ApiPublicMonitorRouteImport.update({
+  id: '/api/public/monitor',
+  path: '/api/public/monitor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiLiveStreamRoute = ApiLiveStreamRouteImport.update({
   id: '/api/live/stream',
   path: '/api/live/stream',
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/eligibility/': typeof EligibilityIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/live/stream': typeof ApiLiveStreamRoute
+  '/api/public/monitor': typeof ApiPublicMonitorRoute
   '/exams/state/$state': typeof ExamsStateStateRoute
 }
 export interface FileRoutesByTo {
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/eligibility': typeof EligibilityIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/live/stream': typeof ApiLiveStreamRoute
+  '/api/public/monitor': typeof ApiPublicMonitorRoute
   '/exams/state/$state': typeof ExamsStateStateRoute
 }
 export interface FileRoutesById {
@@ -198,6 +206,7 @@ export interface FileRoutesById {
   '/eligibility/': typeof EligibilityIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/live/stream': typeof ApiLiveStreamRoute
+  '/api/public/monitor': typeof ApiPublicMonitorRoute
   '/exams/state/$state': typeof ExamsStateStateRoute
 }
 export interface FileRouteTypes {
@@ -222,6 +231,7 @@ export interface FileRouteTypes {
     | '/eligibility/'
     | '/.mcp/invoke-tool/$tool'
     | '/api/live/stream'
+    | '/api/public/monitor'
     | '/exams/state/$state'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -243,6 +253,7 @@ export interface FileRouteTypes {
     | '/eligibility'
     | '/.mcp/invoke-tool/$tool'
     | '/api/live/stream'
+    | '/api/public/monitor'
     | '/exams/state/$state'
   id:
     | '__root__'
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
     | '/eligibility/'
     | '/.mcp/invoke-tool/$tool'
     | '/api/live/stream'
+    | '/api/public/monitor'
     | '/exams/state/$state'
   fileRoutesById: FileRoutesById
 }
@@ -286,6 +298,7 @@ export interface RootRouteChildren {
   SchemesIdRoute: typeof SchemesIdRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiLiveStreamRoute: typeof ApiLiveStreamRoute
+  ApiPublicMonitorRoute: typeof ApiPublicMonitorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -416,6 +429,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExamsStateStateRouteImport
       parentRoute: typeof ExamsRoute
     }
+    '/api/public/monitor': {
+      id: '/api/public/monitor'
+      path: '/api/public/monitor'
+      fullPath: '/api/public/monitor'
+      preLoaderRoute: typeof ApiPublicMonitorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/live/stream': {
       id: '/api/live/stream'
       path: '/api/live/stream'
@@ -476,6 +496,7 @@ const rootRouteChildren: RootRouteChildren = {
   SchemesIdRoute: SchemesIdRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiLiveStreamRoute: ApiLiveStreamRoute,
+  ApiPublicMonitorRoute: ApiPublicMonitorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
