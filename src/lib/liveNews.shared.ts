@@ -216,6 +216,7 @@ export async function fetchGoogleNewsFeeds(
           } satisfies LiveFeedDebug,
         };
       } catch (err) {
+        void import("./monitor.server").then((m) => m.recordFetchFailure(url, (err as Error).message)).catch(() => {});
         return {
           items: [] as LiveNewsItem[],
           debug: {
