@@ -176,6 +176,7 @@ export async function fetchGoogleNewsFeeds(
         });
 
         if (!res.ok) {
+          void import("./monitor.server").then((m) => m.recordFetchFailure(url, `HTTP ${res.status}`)).catch(() => {});
           return {
             items: [] as LiveNewsItem[],
             debug: {
@@ -193,6 +194,7 @@ export async function fetchGoogleNewsFeeds(
             } satisfies LiveFeedDebug,
           };
         }
+        void import("./monitor.server").then((m) => m.recordFetchSuccess(url)).catch(() => {});
 
         const xml = await res.text();
         const parsed = parseRss(xml, tag, url, fetchedAtDate).sort((a, b) => (a.date < b.date ? 1 : -1));
