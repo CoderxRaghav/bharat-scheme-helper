@@ -45,9 +45,9 @@ function makeReferenceId() {
 export const sendContactMessage = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => contactSchema.parse(data))
   .handler(async ({ data }) => {
-    const lovableKey = process.env.LOVABLE_API_KEY;
+    const emailServiceKey = process.env.EMAIL_SERVICE_API_KEY;
     const gmailKey = process.env.GOOGLE_MAIL_API_KEY;
-    if (!lovableKey || !gmailKey) {
+    if (!emailServiceKey || !gmailKey) {
       throw new Error("Email service is not configured.");
     }
 
@@ -80,7 +80,7 @@ export const sendContactMessage = createServerFn({ method: "POST" })
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${lovableKey}`,
+        Authorization: `Bearer ${emailServiceKey}`,
         "X-Connection-Api-Key": gmailKey,
       },
       body: JSON.stringify({ raw }),

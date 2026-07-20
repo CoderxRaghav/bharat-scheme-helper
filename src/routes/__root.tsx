@@ -10,7 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportAppError } from "../lib/error-reporting";
 import { Preloader } from "../components/Preloader";
 
 function NotFoundComponent() {
@@ -39,7 +39,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportAppError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -78,18 +78,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
+      { title: "ApplyWise" },
       { name: "description", content: "Citizen Compass guides users to government schemes, eligibility, and application steps." },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
+      { name: "author", content: "ApplyWise" },
+      { property: "og:title", content: "ApplyWise" },
       { property: "og:description", content: "Citizen Compass guides users to government schemes, eligibility, and application steps." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "Lovable App" },
+      { name: "twitter:title", content: "ApplyWise" },
       { name: "twitter:description", content: "Citizen Compass guides users to government schemes, eligibility, and application steps." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/140eb404-307d-471d-badc-f30a96cc8b56/id-preview-b5c7397d--5aab562c-3265-4ef6-b072-dc61c7562eda.lovable.app-1780851645131.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/140eb404-307d-471d-badc-f30a96cc8b56/id-preview-b5c7397d--5aab562c-3265-4ef6-b072-dc61c7562eda.lovable.app-1780851645131.png" },
     ],
     links: [
       {
